@@ -1,0 +1,59 @@
+/* টাকার বই: design tokens for takarboi.com.
+   The colours come from the app's logo: a green tile, a gold coin and a white book,
+   on the warm paper colour the app's splash screen uses. Plain hex, so older phones show the same colours. */
+:root {
+  /* paper and ink */
+  --paper: #F7F4EC;
+  --paper-2: #EFE9DA;
+  --page: #FFFDF8;
+  --ink: #14231C;
+  --ink-2: #34463D;
+  --muted: #5F6F67;
+  --rule: #E3DCCB;
+  --rule-2: #D3C9B1;
+  --ledger-line: #ECE4D2;
+  --margin-red: #C9453F;      /* the red margin line of a hisab khata */
+
+  /* the logo's green */
+  --green-bright: #19B07A;
+  --green: #0E8A60;
+  --green-deep: #095443;
+  --green-ink: #0A6A4A;
+  --green-wash: #E3F2EA;
+  --green-line: #C9E5D6;
+
+  /* the coin's gold */
+  --gold-soft: #FFDB72;
+  --gold: #EDA42C;
+  --gold-ink: #7A4E00;
+  --gold-wash: #FFF4D8;
+  --gold-line: #F1D79C;
+
+  /* night band (footer, closing call) */
+  --band: #0B2A20;
+  --band-2: #12382B;
+  --band-ink: #EAF7F1;
+  --band-muted: #A7C5B8;
+
+  /* type: Kalpurush carries both Bangla and Latin; one family, sizes do the work */
+  --font: "Kalpurush", "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif;
+  --step--1: 0.92rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.22rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.85rem, 1.3rem + 2.2vw, 2.6rem);
+  --step-4: clamp(2.25rem, 1.4rem + 3.9vw, 3.9rem);
+
+  /* shape and depth */
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+  --shadow-1: 0 1px 2px rgba(20, 35, 28, .05), 0 2px 10px rgba(20, 35, 28, .05);
+  --shadow-2: 0 2px 6px rgba(20, 35, 28, .08), 0 22px 44px -16px rgba(20, 35, 28, .28);
+
+  /* layout */
+  --wrap: 1120px;
+  --gut: clamp(16px, 4vw, 28px);
+  --head-h: 64px;
+}

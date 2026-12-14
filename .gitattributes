@@ -1,0 +1,6 @@
+# keep text files exactly as written (LF), and never touch pictures or fonts
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.ico binary
+*.ttf binary
