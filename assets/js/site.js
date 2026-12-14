@@ -1,4 +1,5 @@
-// takarboi.com: the only script. The site works without it; this just closes the phone menu nicely.
+// takarboi.com: the phone menu's script (the motion layer has its own, motion.js). The site works
+// without it; this just closes the phone menu nicely.
 (function () {
   var menu = document.querySelector(".menu");
   if (!menu) return;

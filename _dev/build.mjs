@@ -29,6 +29,11 @@ const icon = (name, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use 
 const NAV = [["features", "ফিচার"], ["guide", "ব্যবহারের নিয়ম"], ["pricing", "দাম"], ["faq", "প্রশ্নোত্তর"]];
 const MENU = [["index", "প্রথম পাতা"], ["features", "সব ফিচার"], ["guide", "ব্যবহারের নিয়ম"], ["download", "ডাউনলোড"], ["pricing", "দাম ও প্যাকেজ"], ["faq", "প্রশ্নোত্তর"], ["changelog", "নতুন কী এল"], ["contact", "যোগাযোগ"]];
 const href = (slug) => (slug === "index" ? "./" : slug + ".html");
+
+// the motion layer (assets/css/motion.css, assets/js/motion.js) may hide blocks until they scroll into view.
+// This runs in <head>, before anything is drawn: it allows that only when the visitor has not asked for less
+// motion, and shows everything again after 3 seconds if motion.js has not started (slow or blocked file).
+const MOTION_ON = `<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>`;
 const cur = (slug, page) => (slug === page ? ' aria-current="page"' : "");
 
 // base: "/" for the not-found page, which the host shows at any wrong address, so its links still work
@@ -62,6 +67,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="assets/fonts/kalpurush.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+${MOTION_ON}
 ${extraHead}</head>
 <body>
 <a class="skip" href="#main">মূল লেখায় যান</a>
@@ -105,6 +112,7 @@ ${fill(body).replace(/\[\[icon:([a-z-]+)\]\]/g, (m, n) => icon(n))}
   </div>
 </footer>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
 </body>
 </html>
 `;
