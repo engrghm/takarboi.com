@@ -1,6 +1,12 @@
 // Screenshots of টাকার বই for the website, made with MADE-UP data only.
 // The app runs from the local copy at http://127.0.0.1:8080/ with Firebase blocked (see ui-tests/cdp.mjs),
 // so nothing here touches a real account. Output: ../assets/img/shots/*.webp
+// Every picture is made at several pixel densities, each drawn fresh by the browser at that density
+// (not enlarged), so phones, tablets and 4K/8K screens each get one that is sharp for them:
+//   phone pictures: NAME (2×, the name the pages use), NAME-1170 (3×), NAME-1560 (4×)
+//   computer picture: desktop (1×), desktop-2560 (2×), desktop-3840 (3×)
+// build.mjs lists the sizes that exist in each picture's srcset. There is no 1× phone picture on purpose:
+// Chrome then picks the next smaller file on 2× screens (Macs, many phones), softer than the 2× one.
 // usage: node _dev/shots.mjs
 import { open, signup, sleep } from "file:///E:/Websit/Sompodnama/ui-tests/cdp.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -42,18 +48,19 @@ const nav = (v) => `(document.querySelector('.dock-btn[data-view="${v}"]') || do
 const mode = (m) => `document.querySelector('#cash-modes [data-cmode="${m}"]').click()`;
 const tidy = `const b = $("pwa-banner"); if(b) b.hidden = true; window.scrollTo(0, 0); document.querySelectorAll(".toast,#toast").forEach(x=>x.hidden = true);`;
 
+let SUFFIX = "";   // which density is being made: "" for the pages' own name, else "-<width in pixels>"
 async function snap(t, name, { full = false } = {}) {
   await sleep(500);
   const p = { format: "webp", quality: 86 };
   if (full) { const m = await t.send("Page.getLayoutMetrics"); const h = Math.min(2400, Math.ceil(m.result.cssContentSize.height)); p.clip = { x: 0, y: 0, width: t.W, height: h, scale: 1 }; p.captureBeyondViewport = true; }
   const r = await t.send("Page.captureScreenshot", p);
-  writeFileSync(OUT + "/" + name + ".webp", Buffer.from(r.result.data, "base64"));
-  console.log("wrote", name);
+  writeFileSync(OUT + "/" + name + SUFFIX + ".webp", Buffer.from(r.result.data, "base64"));
+  console.log("wrote", name + SUFFIX);
 }
 
-async function phone(scheme, all) {
+async function phone(scheme, all, dpr = 2) {
   const t = await open({ W: 390, H: 844, scheme, out: TMP });
-  await t.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await t.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: dpr, mobile: true });
   await sleep(600);
   if (all) { await t.js(tidy); await snap(t, "gate"); }
   console.log("signed up", await signup(t)); await sleep(600);
@@ -100,16 +107,24 @@ async function phone(scheme, all) {
   t.close();
 }
 
-async function desktop() {
+async function desktop(dpr = 1) {
   const t = await open({ W: 1280, H: 800, scheme: "light", out: TMP });
+  if (dpr !== 1) await t.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: dpr, mobile: false });
   console.log("signed up", await signup(t)); await sleep(600);
   await t.js(SEED); await t.js(`location.reload();`); await sleep(3500);
   await t.js(tidy); await snap(t, "desktop");
-  await t.js(`${nav("cash")}; await new Promise(r=>setTimeout(r,900)); ${tidy}`); await snap(t, "desktop-cash");
+  // desktop-cash is not on any page; it is made at 1× only, as before
+  if (dpr === 1) { await t.js(`${nav("cash")}; await new Promise(r=>setTimeout(r,900)); ${tidy}`); await snap(t, "desktop-cash"); }
   t.close();
 }
 
-await phone("light", true);
-await phone("dark", false);
-await desktop();
+for (const dpr of [2, 3, 4]) {
+  SUFFIX = dpr === 2 ? "" : "-" + 390 * dpr;
+  await phone("light", true, dpr);
+  await phone("dark", false, dpr);
+}
+for (const dpr of [1, 2, 3]) {
+  SUFFIX = dpr === 1 ? "" : "-" + 1280 * dpr;
+  await desktop(dpr);
+}
 process.exit(0);

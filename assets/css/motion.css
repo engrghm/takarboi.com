@@ -8,8 +8,10 @@
    2. blocks that rise into place once, as they scroll into view (motion.js marks them "seen"),
       with a few that belong to a ledger: the contents page is written line by line, chapter
       and step numbers are stamped,
-   3. answers to what the visitor does: buttons, the phone menu, questions that open, the
-      contents rows, the masthead's reading line, the phones leaning towards the pointer.
+   3. answers to what the visitor does: buttons (and the light sweeping over the main ones), the
+      phone menu, questions that open, the contents rows, the masthead's reading line, the phones
+      leaning towards the pointer with their glass catching the light, and staying a little
+      behind as the page scrolls past them.
    Content is hidden only under html.motion, which the small script in each page's <head> sets
    when the visitor has not asked for less motion. Without scripts, or with reduced motion,
    nothing moves and nothing is hidden. */
@@ -28,6 +30,9 @@
 .toc-list .dots, .kicker::before { transform-origin: 0 50%; }
 .toc-page::before, .toc-page::after { transform-origin: 50% 0; }
 .site-h { view-transition-name: masthead; }
+/* a page the browser loaded early in the background (speculation rules) holds still until it is shown:
+   the <head> script sets "wait" and takes it away then, so the opening is seen from its start */
+.motion.wait *, .motion.wait *::before, .motion.wait *::after { animation-play-state: paused !important; }
 
 /* ---------- 1. the opening of the home page, about two seconds ---------- */
 .motion .hero::before { animation: rule-across 1.6s var(--ease-out) backwards; }
@@ -62,6 +67,15 @@
 .motion .phones .phone.front { transform: translate(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 6px)) rotate(-2.5deg); transition: transform .9s var(--ease-out); }
 .motion .phones .phone.back { transform: translate(calc(var(--mx, 0) * -5px), calc(var(--my, 0) * -4px)) rotate(5deg); transition: transform .9s var(--ease-out); }
 .motion .phones .coin { transform: translate(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 10px)); transition: transform .9s var(--ease-out); }
+/* while the pointer is over them, the phones' glass catches the light and the gleam slides as they lean
+   (motion.js adds "lit"); with the pointer away there is no gleam, as before */
+@media (hover: hover) and (pointer: fine) {
+  .motion .phones .phone::after { content: ""; position: absolute; inset: 9px; z-index: 3; border-radius: 35px; pointer-events: none; opacity: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .55) 48%, rgba(255, 255, 255, .14) 53%, transparent 60%) no-repeat;
+    background-size: 300% 100%; background-position: calc(50% + var(--mx, 0) * 26%) 0; mix-blend-mode: soft-light;
+    transition: opacity .6s ease, background-position .9s var(--ease-out); }
+  .motion .phones.lit .phone::after { opacity: 1; }
+}
 
 /* the other pages: crumbs, title and the line under it come in one after another */
 .motion .page-h .wrap > * { animation: rise .8s var(--ease-out) backwards; }
@@ -114,6 +128,18 @@
     .site-h::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--green); transform-origin: 0 50%; scale: 0 1; pointer-events: none;
       animation: read-line linear both; animation-timeline: scroll(root block); }
     .site-h { animation: head-lift linear both; animation-timeline: scroll(root block); animation-range: 0 160px; }
+  }
+  /* the home page's phones stay a little behind as the page scrolls past them; at the top they sit as before */
+  @supports (animation-timeline: view()) {
+    .motion .hero .phones.seen { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+
+  /* the main buttons catch a sweep of light when the pointer reaches them (computer only; at rest nothing shows) */
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary, .btn-gold { position: relative; isolation: isolate; overflow: hidden; }
+    .btn-primary::after, .btn-gold::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .3) 50%, transparent 75%) no-repeat; translate: -101% 0; }
+    .btn-primary:hover::after, .btn-gold:hover::after { translate: 101% 0; transition: translate .75s var(--ease-out); }
   }
 
   .btn:active { transform: translateY(0) scale(.97); transition-duration: .06s; }
@@ -182,6 +208,7 @@
   100% { scale: 1; rotate: 0deg; }
 }
 @keyframes screen-up { from { translate: 0 40px; } }
+@keyframes drift { to { translate: 0 12%; } }
 @keyframes pop { from { scale: 0; } }
 @keyframes bloom { from { opacity: 0; scale: .3; } }
 @keyframes turn-in { from { opacity: 0; rotate: -90deg; } }

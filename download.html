@@ -25,7 +25,8 @@
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/motion.css">
-<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>
+<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");if(d.prerendering){r.classList.add("wait");d.addEventListener("prerenderingchange",function(){r.classList.remove("wait")},{once:true})}setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[href]:not([href^='http']):not([href^='mailto:']):not([href^='#']):not([download]):not([target])"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">মূল লেখায় যান</a>
@@ -125,7 +126,7 @@
         </ul>
         <p style="margin-top:18px"><a class="btn btn-ghost btn-sm" href="https://engrghm.github.io/sompodnama/"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-globe"/></svg>ব্রাউজারে খুলুন</a></p>
       </div>
-      <figure class="shot-desk"><img src="assets/img/shots/desktop.webp" alt="কম্পিউটারের ব্রাউজারে টাকার বই: বাঁ পাশে মেনু, মাঝে এই মাসের হিসাব, ডানে হিসাব লেখার ফর্ম" width="1280" height="800" loading="lazy"><figcaption>কম্পিউটারে টাকার বই: পাশে মেনু, মাঝে হিসাব, ডানে লেখার ফর্ম</figcaption></figure>
+      <figure class="shot-desk"><img src="assets/img/shots/desktop.webp" srcset="assets/img/shots/desktop.webp 1280w, assets/img/shots/desktop-2560.webp 2560w, assets/img/shots/desktop-3840.webp 3840w" sizes="(min-width: 1921px) and (min-height: 1081px) min(26.04vw, 46.3vh), (max-width: 880px) calc(100vw - 49px), min(500px, 44vw)" alt="কম্পিউটারের ব্রাউজারে টাকার বই: বাঁ পাশে মেনু, মাঝে এই মাসের হিসাব, ডানে হিসাব লেখার ফর্ম" width="1280" height="800" loading="lazy"><figcaption>কম্পিউটারে টাকার বই: পাশে মেনু, মাঝে হিসাব, ডানে লেখার ফর্ম</figcaption></figure>
     </div>
   </div>
 </section>

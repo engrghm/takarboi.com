@@ -25,7 +25,8 @@
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/motion.css">
-<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>
+<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");if(d.prerendering){r.classList.add("wait");d.addEventListener("prerenderingchange",function(){r.classList.remove("wait")},{once:true})}setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[href]:not([href^='http']):not([href^='mailto:']):not([href^='#']):not([download]):not([target])"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">মূল লেখায় যান</a>
@@ -98,7 +99,7 @@
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-book"/></svg>আয়-ব্যয় › দৈনিক হিসাব</p>
           <p class="small muted">রিপিট, কুইক এন্ট্রি, খাত আর ট্র্যাশ: আয়-ব্যয় › খাত, খাতা ও আরও</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/cash.webp" alt="দৈনিক আয়-ব্যয়: মাসের আয়, ব্যয়, অবশিষ্ট আর দিন ধরে হিসাবের তালিকা" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/cash.webp" srcset="assets/img/shots/cash.webp 780w, assets/img/shots/cash-1170.webp 1170w, assets/img/shots/cash-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="দৈনিক আয়-ব্যয়: মাসের আয়, ব্যয়, অবশিষ্ট আর দিন ধরে হিসাবের তালিকা" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 
@@ -117,7 +118,7 @@
           </ul>
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-users"/></svg>আয়-ব্যয় › পাওনা-দেনা</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/debts.webp" alt="পাওনা-দেনা: তিনজন মানুষের পাওনা আর দেনা, ফেরতের তারিখসহ" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/debts.webp" srcset="assets/img/shots/debts.webp 780w, assets/img/shots/debts-1170.webp 1170w, assets/img/shots/debts-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="পাওনা-দেনা: তিনজন মানুষের পাওনা আর দেনা, ফেরতের তারিখসহ" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 
@@ -136,7 +137,7 @@
           </ul>
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-calendar"/></svg>আয়-ব্যয় › লোন ও কিস্তি</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/loans.webp" alt="লোন ও কিস্তি: ব্যাংক লোন, দুটো কিস্তি দেওয়া, পরের কিস্তির তারিখ" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/loans.webp" srcset="assets/img/shots/loans.webp 780w, assets/img/shots/loans-1170.webp 1170w, assets/img/shots/loans-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="লোন ও কিস্তি: ব্যাংক লোন, দুটো কিস্তি দেওয়া, পরের কিস্তির তারিখ" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 
@@ -153,7 +154,7 @@
           </ul>
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-target"/></svg>আয়-ব্যয় › বাজেট, আর আয়-ব্যয় › সঞ্চয়</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/budget.webp" alt="বাজেট: বাজার, বিল আর খাবারের মাসিক সীমা, কত খরচ আর কত বাকি" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/budget.webp" srcset="assets/img/shots/budget.webp 780w, assets/img/shots/budget-1170.webp 1170w, assets/img/shots/budget-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="বাজেট: বাজার, বিল আর খাবারের মাসিক সীমা, কত খরচ আর কত বাকি" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 
@@ -185,7 +186,7 @@
           </ul>
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-chart"/></svg>আয়-ব্যয় › রিপোর্ট ও গ্রাফ, আর ওপরের বারের PDF বোতাম</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/reports.webp" alt="রিপোর্ট ও গ্রাফ: মাসের আয়, ব্যয়, অবশিষ্ট আর খাত অনুযায়ী খরচের ভাগ" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/reports.webp" srcset="assets/img/shots/reports.webp 780w, assets/img/shots/reports-1170.webp 1170w, assets/img/shots/reports-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="রিপোর্ট ও গ্রাফ: মাসের আয়, ব্যয়, অবশিষ্ট আর খাত অনুযায়ী খরচের ভাগ" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 
@@ -286,7 +287,7 @@
           </ul>
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-cloud"/></svg>সেটিংস › ব্যাকআপ, আর সেটিংস › অ্যাকাউন্ট</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/gate.webp" alt="লগইন আর নতুন অ্যাকাউন্টের পাতা: গুগল, মোবাইল নম্বর বা ইমেইল" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/gate.webp" srcset="assets/img/shots/gate.webp 780w, assets/img/shots/gate-1170.webp 1170w, assets/img/shots/gate-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="লগইন আর নতুন অ্যাকাউন্টের পাতা: গুগল, মোবাইল নম্বর বা ইমেইল" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 
@@ -347,7 +348,7 @@
           </ul>
           <p class="where-in"><svg class="ic" aria-hidden="true"><use href="assets/img/icons.svg#i-palette"/></svg>সেটিংস › দেখা ও নিরাপত্তা</p>
         </div>
-        <div class="ch-shot"><img src="assets/img/shots/home-dark.webp" alt="অন্ধকার থিমে টাকার বইয়ের হোম পাতা" width="390" height="844" loading="lazy"></div>
+        <div class="ch-shot"><img src="assets/img/shots/home-dark.webp" srcset="assets/img/shots/home-dark.webp 780w, assets/img/shots/home-dark-1170.webp 1170w, assets/img/shots/home-dark-1560.webp 1560w" sizes="(min-width: 1921px) and (min-height: 1081px) min(11.35vw, 20.19vh), (max-width: 880px) 248px, 218px" alt="অন্ধকার থিমে টাকার বইয়ের হোম পাতা" width="390" height="844" loading="lazy"></div>
       </div>
     </section>
 

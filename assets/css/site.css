@@ -10,6 +10,9 @@ img, svg { display: block; max-width: 100%; height: auto; }
 a { color: var(--green-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--green-deep); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+/* selected text, scroll bars and form ticks in the site's own colours */
+::selection { background: var(--gold-soft); color: var(--ink); }
+html { scrollbar-color: var(--rule-2) var(--paper); accent-color: var(--green-deep); }
 h1, h2, h3, h4 { line-height: 1.3; margin: 0 0 .45em; font-weight: 400; letter-spacing: 0; text-wrap: balance; }
 p { margin: 0 0 1em; text-wrap: pretty; }
 ul, ol { padding-left: 1.3em; }
@@ -199,7 +202,7 @@ b, strong { font-weight: 700; }
 
 /* features: chapters with a contents rail */
 .book { display: grid; grid-template-columns: 250px 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; padding-block: clamp(32px, 5vw, 56px); }
-.rail { position: sticky; top: calc(var(--head-h) + 18px); max-height: calc(100vh - var(--head-h) - 36px); overflow: auto; padding: 16px 14px; background: var(--page); border: 1px solid var(--rule); border-radius: var(--r); }
+.rail { position: sticky; top: calc(var(--head-h) + 18px); max-height: calc(100vh / var(--z, 1) - var(--head-h) - 36px); overflow: auto; padding: 16px 14px; background: var(--page); border: 1px solid var(--rule); border-radius: var(--r); }
 .rail h2 { font-size: 1.05rem; color: var(--muted); margin: 0 0 6px 8px; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: flex; gap: 8px; padding: 6px 8px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: .98rem; line-height: 1.45; }
@@ -341,4 +344,30 @@ b, strong { font-weight: 700; }
   .brand { font-size: 1.22rem; }
   .brand img { width: 34px; height: 34px; }
   .head-cta { padding: 8px 12px; }
+}
+
+/* ---------- very large screens: big 2K/4K/5K/8K monitors and TVs ----------
+   Wider than 1920 and taller than 1080 CSS pixels, the page is drawn exactly as on a 1920×1080 screen and then
+   scaled up as a whole (zoom), so it fills the screen the same way instead of sitting as a narrow strip in the
+   middle. Up to 1920 nothing here applies. Text, logo and icons are drawn as shapes and stay sharp at any size;
+   the app pictures come in several pixel densities (srcset, made by _dev/shots.mjs).
+   --z is the scale. Inside a zoomed page vw/vh are not scaled back, so anything sized by the screen height
+   divides by --z (.rail above). Every other vw on the site sits inside a clamp() that has reached its limit by 1920.
+   Note: on these screens the browser's own zoom (Ctrl +) only enlarges the page once it goes past this scale. */
+:root { --z: 1; }
+@media screen and (min-width: 1921px) and (min-height: 1081px) {
+  @supports (zoom: calc(100vw / 1920px)) {
+    :root { --z: max(1, min(100vw / 1920px, 100vh / 1080px)); zoom: var(--z); }
+  }
+}
+/* browsers that can zoom but cannot divide a length by a length: the same idea in steps */
+@supports (zoom: 2) and (not (zoom: calc(100vw / 1920px))) {
+  @media screen and (min-width: 2400px) and (min-height: 1350px) { :root { --z: 1.25; zoom: 1.25; } }
+  @media screen and (min-width: 2560px) and (min-height: 1440px) { :root { --z: 1.3333; zoom: 1.3333; } }
+  @media screen and (min-width: 2880px) and (min-height: 1620px) { :root { --z: 1.5; zoom: 1.5; } }
+  @media screen and (min-width: 3840px) and (min-height: 2160px) { :root { --z: 2; zoom: 2; } }
+  @media screen and (min-width: 5120px) and (min-height: 2880px) { :root { --z: 2.6667; zoom: 2.6667; } }
+  @media screen and (min-width: 7680px) and (min-height: 4320px) { :root { --z: 4; zoom: 4; } }
+  @media screen and (min-width: 15360px) and (min-height: 8640px) { :root { --z: 8; zoom: 8; } }
+  @media screen and (min-width: 30720px) and (min-height: 17280px) { :root { --z: 16; zoom: 16; } }
 }

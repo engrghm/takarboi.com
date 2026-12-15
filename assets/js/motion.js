@@ -60,7 +60,6 @@
   // blocks that come into view together arrive one after another; on the first screen they wait
   // a moment for the page's own opening
   var opening = true;
-  setTimeout(function () { opening = false; }, 700);
   var show = function (entries, observer) {
     var n = 0;
     each(entries, function (e) {
@@ -70,16 +69,22 @@
       observer.unobserve(e.target);
     });
   };
-  var io = new IntersectionObserver(show, { rootMargin: "0px 0px -7% 0px" });
-  each(blocks, function (el) { io.observe(el); });
-  // the phones wait until a third of them is on screen, so the coin is seen falling
-  if (phones) new IntersectionObserver(show, { threshold: 0.3 }).observe(phones);
+  var start = function () {
+    setTimeout(function () { opening = false; }, 700);
+    var io = new IntersectionObserver(show, { rootMargin: "0px 0px -7% 0px" });
+    each(blocks, function (el) { io.observe(el); });
+    // the phones wait until a third of them is on screen, so the coin is seen falling
+    if (phones) new IntersectionObserver(show, { threshold: 0.3 }).observe(phones);
+  };
+  // a page the browser loaded early in the background (speculation rules) starts once it is shown
+  if (document.prerendering) document.addEventListener("prerenderingchange", start, { once: true });
+  else start();
   window.tbMotion = true;
 
   // home page on a computer: the phones and the coin lean a few pixels towards the pointer
   var hero = document.querySelector(".hero");
   if (hero && phones && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var mx = 0, my = 0, frame = 0;
+    var mx = 0, my = 0, frame = 0, lit = false;
     var paint = function () {
       frame = 0;
       phones.style.setProperty("--mx", mx.toFixed(3));
@@ -90,8 +95,10 @@
       var r = hero.getBoundingClientRect();
       mx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
       my = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+      // the glass gleams while the pointer is over the hero (motion.css, "lit")
+      if (!lit) { lit = true; phones.classList.add("lit"); }
       ask();
     });
-    hero.addEventListener("pointerleave", function () { mx = 0; my = 0; ask(); });
+    hero.addEventListener("pointerleave", function () { mx = 0; my = 0; lit = false; phones.classList.remove("lit"); ask(); });
   }
 })();

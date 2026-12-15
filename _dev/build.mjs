@@ -33,8 +33,53 @@ const href = (slug) => (slug === "index" ? "./" : slug + ".html");
 // the motion layer (assets/css/motion.css, assets/js/motion.js) may hide blocks until they scroll into view.
 // This runs in <head>, before anything is drawn: it allows that only when the visitor has not asked for less
 // motion, and shows everything again after 3 seconds if motion.js has not started (slow or blocked file).
-const MOTION_ON = `<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>`;
+// A page loaded early in the background (SPECULATE below) holds its opening still ("wait") until it is shown.
+const MOTION_ON = `<script>(function(d,w){if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in w))return;var r=d.documentElement;r.classList.add("motion");if(d.prerendering){r.classList.add("wait");d.addEventListener("prerenderingchange",function(){r.classList.remove("wait")},{once:true})}setTimeout(function(){if(!w.tbMotion)r.classList.remove("motion")},3000)})(document,window)</script>`;
 const cur = (slug, page) => (slug === page ? ' aria-current="page"' : "");
+
+// the next page opens instantly: when the pointer rests on a link to another page of this site (or a finger
+// presses it), the browser starts loading that page in the background. Only this site's own pages: links to
+// the app, the APK, mail and other sites are never loaded early. Browsers that do not know this ignore it.
+const SPECULATE = `<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[href]:not([href^='http']):not([href^='mailto:']):not([href^='#']):not([download]):not([target])"},"eagerness":"moderate"}]}</script>`;
+
+// ---------- app pictures: one file per pixel density ----------
+// _dev/shots.mjs makes each app picture at 2×, 3× and 4× (phone) or 1×, 2× and 3× (computer). Each
+// <img src="assets/img/shots/NAME.webp" data-fit="…"> in _dev/pages gets a srcset listing the files that exist and
+// a sizes saying how wide that picture is drawn, so each screen fetches the smallest file that is still sharp on it.
+const SHOTS = SITE + "/assets/img/shots";
+function webpWidth(file) {
+  const b = readFileSync(file), kind = b.toString("ascii", 12, 16);
+  if (kind === "VP8X") return 1 + b.readUIntLE(24, 3);
+  if (kind === "VP8 ") return b.readUInt16LE(26) & 0x3fff;
+  if (kind === "VP8L") return (b.readUInt32LE(21) & 0x3fff) + 1;
+  throw new Error(file + ": not a webp picture");
+}
+const SHOT_FILES = readdirSync(SHOTS);
+function srcset(name) {
+  return SHOT_FILES.filter((f) => f === name + ".webp" || new RegExp("^" + name + "-\\d+\\.webp$").test(f))
+    .map((f) => [f, webpWidth(SHOTS + "/" + f)]).sort((a, b) => a[1] - b[1])
+    .map(([f, w]) => `assets/img/shots/${f} ${w}w`).join(", ");
+}
+// how wide each kind of picture is drawn, in CSS pixels, measured on screens 320–1920 px wide. Above 1920×1080 the
+// whole page is scaled up (site.css, "very large screens"), so there a picture grows with the screen:
+// its 1920 width × min(screen width / 1920, screen height / 1080).
+const BIG = "(min-width: 1921px) and (min-height: 1081px)";
+const big = (px) => `${BIG} min(${+(px / 19.2).toFixed(2)}vw, ${+(px / 10.8).toFixed(2)}vh)`;
+const SIZES = {
+  front: `${big(272)}, (max-width: 413px) calc(70vw - 18px), 272px`,                         // home page, the phone in front
+  back: `${big(232)}, 232px`,                                                                // the phone behind it (hidden on phones)
+  split: `${big(252)}, (max-width: 385px) calc(70vw - 18px), 252px`,                         // a phone beside text
+  step: `${big(305)}, (max-width: 880px) calc(96vw - 70px), min(305px, 33vw - 70px)`,        // the three steps
+  ch: `${big(218)}, (max-width: 880px) 248px, 218px`,                                        // features page, beside each chapter
+  desk: `${big(500)}, (max-width: 880px) calc(100vw - 49px), min(500px, 44vw)`,              // download page, the computer picture
+};
+function pictures(html, where) {
+  return html.replace(/<img src="assets\/img\/shots\/([a-z-]+)\.webp"([^>]*)>/g, (m, name, rest) => {
+    const fit = rest.match(/ data-fit="(\w+)"/);
+    if (!fit || !SIZES[fit[1]]) throw new Error(`${where}: picture ${name} needs data-fit="${Object.keys(SIZES).join("|")}"`);
+    return `<img src="assets/img/shots/${name}.webp" srcset="${srcset(name)}" sizes="${SIZES[fit[1]]}"${rest.replace(fit[0], "")}>`;
+  });
+}
 
 // base: "/" for the not-found page, which the host shows at any wrong address, so its links still work
 // noindex: keep a page out of search results
@@ -69,6 +114,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/motion.css">
 ${MOTION_ON}
+${SPECULATE}
 ${extraHead}</head>
 <body>
 <a class="skip" href="#main">মূল লেখায় যান</a>
@@ -87,7 +133,7 @@ ${extraHead}</head>
     </details>
   </div>
 </header>
-${fill(body).replace(/\[\[icon:([a-z-]+)\]\]/g, (m, n) => icon(n))}
+${pictures(fill(body).replace(/\[\[icon:([a-z-]+)\]\]/g, (m, n) => icon(n)), slug)}
 <footer class="site-f">
   <div class="wrap">
     <div class="f-grid">
