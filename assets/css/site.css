@@ -325,12 +325,35 @@ b, strong { font-weight: 700; }
 /* the contents rail beside an inner page's text (the .book grid of the features page) */
 .book.sec { padding-block: clamp(56px, 8vw, 104px); }
 .book-text { min-width: 0; }
+.legal > .book { padding-block: 0; }
+/* the policy pages' own heading and list rules must not reach their rail */
+.legal .rail h2 { font-size: 1.05rem; color: var(--muted); margin: 0 0 6px 8px; }
+.legal .rail li { margin: 0; }
+
+/* a narrow section whose heading moves into the empty left side; its content keeps the reading width it had */
+.duo { max-width: 820px; }
+/* cards side by side: contact (three), the delete page's Bangla and English parts (two) */
+.row3, .legal-pair { max-width: 820px; }
 
 @media (min-width: 1001px) {
   .qa { max-width: var(--wrap); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(40px, 5vw, 88px); align-items: start; }
   .qa > .sec-h { grid-column: 1; grid-row: 1; margin-bottom: 0; }
   .qa > .faq { grid-column: 2; grid-row: 1 / span 2; }
   .qa > .more { grid-column: 1; grid-row: 2; margin-top: 24px; }
+  .duo { max-width: var(--wrap); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(40px, 5vw, 88px); align-items: start; }
+  .duo > * { grid-column: 2; }
+  /* the heading spans the rows of everything beside it; rows left empty take no room */
+  .duo > .sec-h { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
+  .row3 { max-width: var(--wrap); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .row3 > .card + .card { margin-top: 0; }
+  /* the email card is as tall as its neighbours: its button sits at the bottom, level with their last lines */
+  .row3 > .card.green { display: flex; flex-direction: column; align-items: flex-start; }
+  .row3 > .card.green > .btn { margin-top: auto; }
+  /* English sets in about half the height of the same words in Bangla: a column half as wide keeps the two cards level */
+  .legal-pair { max-width: var(--wrap); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 20px; }
+  .legal-pair > :not(.card) { grid-column: 1 / -1; }
+  .legal-pair > .card + .card { margin-top: 0; }
+  .legal-pair > .card + .card h1 { font-size: var(--step-2); }
 }
 /* below 1001 the rail is hidden: the text keeps the reading width it had */
 @media (max-width: 1000px) {

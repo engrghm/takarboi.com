@@ -84,15 +84,17 @@ function pictures(html, where) {
 // ---------- contents rail ----------
 // [[rail:title]] in a page becomes a contents rail like the features page's (site.css .rail, marked while reading by
 // motion.js), listing every place in the page that has an id and a heading: the items of a numbered list,
-// <li id="x"><div><h2>…</h2> (the guide's steps, numbered like the steps), and <h2 id="x">…</h2> (not numbered).
+// <li id="x"><div><h2>…</h2> (the guide's steps, numbered like the steps), and <h2 id="x">…</h2> or <h1 id="x">…</h1>
+// (not numbered; an h1 with an id is the English part of a policy page, its line is marked lang="en").
 // Its places are short, so the rail marks the one that has reached the top fifth of the screen (data-line, motion.js).
 const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 function rails(html, where) {
   return html.replace(/\[\[rail:([^\]]+)\]\]/g, (m, title) => {
     let n = 0;
-    const items = [...html.matchAll(/<li id="([^"]+)"><div>\s*<h2>([\s\S]*?)<\/h2>|<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((x) => {
-      const text = (x[2] || x[4]).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-      return `      <li><a href="#${x[1] || x[3]}">${x[1] ? `<span>${bnNum(++n)}</span>` : ""}${text}</a></li>`;
+    const items = [...html.matchAll(/<li id="([^"]+)"><div>\s*<h2>([\s\S]*?)<\/h2>|<h([12]) id="([^"]+)">([\s\S]*?)<\/h\3>/g)].map((x) => {
+      const text = (x[2] || x[5]).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const lang = /^[\x20-\x7E]+$/.test(text) ? ' lang="en"' : "";
+      return `      <li><a href="#${x[1] || x[4]}"${lang}>${x[1] ? `<span>${bnNum(++n)}</span>` : ""}${text}</a></li>`;
     });
     if (!items.length) throw new Error(`${where}: [[rail]] found no place to list`);
     return `<nav class="rail" data-line=".2" aria-label="${esc(title)}">\n    <h2>${title}</h2>\n    <ol>\n${items.join("\n")}\n    </ol>\n  </nav>`;
@@ -211,11 +213,21 @@ for (const [slug, meta] of Object.entries(POLICY)) {
   if (!main) throw new Error(src + ": no <main>");
   // links that meant "the app" on the app's own site now open the app in a browser
   const inner = main[1].replace(/href="\.\/"/g, `href="${LINKS.APP_URL}"`);
-  const body = `<main id="main" class="legal"><div class="wrap narrow">
-<p class="crumbs"><a href="./">টাকার বই</a> › ${meta.title}</p>
-${inner.trim()}
-<p class="muted small">এই লেখা অ্যাপের নিজের পাতার হুবহু কপি: <a href="${LINKS.APP_URL}${slug}.html">${LINKS.APP_URL}${slug}.html</a></p>
-</div></main>`;
+  const crumbs = `<p class="crumbs"><a href="./">টাকার বই</a> › ${meta.title}</p>`;
+  const copy = `<p class="muted small">এই লেখা অ্যাপের নিজের পাতার হুবহু কপি: <a href="${LINKS.APP_URL}${slug}.html">${LINKS.APP_URL}${slug}.html</a></p>`;
+  // on a computer screen (site.css): the short delete page shows its Bangla and English parts side by side; the long
+  // ones get a contents rail. The rail needs ids: a Bangla heading without one gets s1, s2, …, the English part's
+  // title gets "en". The words stay exactly the app's.
+  let body;
+  if (slug === "delete-account") {
+    body = `<main id="main" class="legal"><div class="wrap legal-pair">\n${crumbs}\n${inner.trim()}\n${copy}\n</div></main>`;
+  } else {
+    const at = inner.search(/<div class="card en"/);
+    let n = 0;
+    const bangla = (at < 0 ? inner : inner.slice(0, at)).replace(/<h2>/g, () => `<h2 id="s${++n}">`);
+    const english = at < 0 ? "" : inner.slice(at).replace("<h1>", '<h1 id="en">');
+    body = `<main id="main" class="legal"><div class="wrap book">\n[[rail:সূচিপত্র]]\n<div class="book-text">\n${crumbs}\n${(bangla + english).trim()}\n${copy}\n</div>\n</div></main>`;
+  }
   writeFileSync(SITE + "/" + slug + ".html", layout({ slug, ...meta, body }));
   built.push(slug + ".html (from the app)");
 }

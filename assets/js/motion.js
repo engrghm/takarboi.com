@@ -9,7 +9,8 @@
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
   if (!("IntersectionObserver" in window)) return;
 
-  // pages with a contents rail (features, guide): mark the part being read in the rail (with or without motion)
+  // pages with a contents rail (features, guide, questions, changelog, policies): mark the part being read in the rail
+  // (with or without motion)
   var rail = document.querySelector(".rail");
   if (rail) {
     var links = {}, current = null, chapters = [];
@@ -32,9 +33,9 @@
         if (l.top < r.top + 24 || l.bottom > r.bottom - 24) rail.scrollTop += l.top - r.top - rail.clientHeight / 2;
       }
     };
-    // the chapter being read is the last one whose top has passed a line a third of the way down the
-    // screen; above the first chapter nothing is marked. Worked out at most once a frame while scrolling,
-    // and not at all while the rail is hidden (narrow screens).
+    // the chapter being read is the last one whose top has passed a reading line (data-line on the rail, a share
+    // of the screen height, else a third); above the first chapter nothing is marked. Worked out at most once a
+    // frame while scrolling, and not at all while the rail is hidden (narrow screens).
     // a line picked in the rail is marked at once and stays marked while the page glides to it (short steps
     // would otherwise hand the mark to the next one on the way)
     var hold = 0;
@@ -51,7 +52,11 @@
       if (!rail.offsetWidth || Date.now() < hold) return;
       // the part being read is the last one whose top has passed this line (a share of the screen height; pages
       // with short parts set a higher line on the rail)
-      var line = window.innerHeight * (parseFloat(rail.getAttribute("data-line")) || 0.35), id = null;
+      var vh = window.innerHeight, line = vh * (parseFloat(rail.getAttribute("data-line")) || 0.35), id = null;
+      // short parts at the end of a page can never climb that high: over the last screen of scrolling the line slides
+      // down to the bottom of the screen, so each of them is marked in turn and the end of the page marks the last
+      var left = document.documentElement.scrollHeight - vh - window.scrollY;
+      if (left < vh) line += (vh - line) * (1 - Math.max(left, 0) / vh);
       each(chapters, function (s) { if (s.getBoundingClientRect().top <= line) id = s.id; });
       mark(id);
     };
