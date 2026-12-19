@@ -53,7 +53,9 @@
   --shadow-2: 0 2px 6px rgba(20, 35, 28, .08), 0 22px 44px -16px rgba(20, 35, 28, .28);
 
   /* layout */
-  --wrap: 1120px;
+  /* the page's width: 1120 up to a 1580-wide screen, then it grows with the screen to 1360 at 1920, so big
+     monitors are not left with wide empty bands at the sides (above 1920 the whole page is scaled, site.css) */
+  --wrap: clamp(1120px, 70.84vw, 1360px);
   --gut: clamp(16px, 4vw, 28px);
   --head-h: 64px;
 }

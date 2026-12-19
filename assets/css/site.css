@@ -233,7 +233,7 @@ b, strong { font-weight: 700; }
 
 /* how-to steps */
 .howto { list-style: none; counter-reset: h; margin: 0; padding: 0; display: grid; gap: 16px; }
-.howto > li { counter-increment: h; position: relative; display: grid; grid-template-columns: 54px 1fr; gap: 16px; padding: 22px; background: var(--page); border: 1px solid var(--rule); border-radius: var(--r-lg); scroll-margin-top: calc(var(--head-h) + 16px); }
+.howto > li { counter-increment: h; position: relative; display: grid; grid-template-columns: 54px 1fr; gap: 16px; padding: 22px; background: var(--page); border: 1px solid var(--rule); border-radius: var(--r-lg); }
 .howto > li::before { content: counter(h, bengali); display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--green-deep); color: #fff; font-size: 1.5rem; line-height: 1; }
 .howto h2 { font-size: var(--step-2); margin: 6px 0 8px; }
 .howto ol, .howto ul { margin: 8px 0 0; color: var(--ink-2); }
@@ -302,6 +302,45 @@ b, strong { font-weight: 700; }
 .alpha { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
 .alpha a { display: grid; place-items: center; min-width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--rule); background: var(--page); color: var(--gold-ink); text-decoration: none; }
 .alpha a:hover { border-color: var(--green-deep); color: var(--green-deep); }
+
+/* ---------- computer screens: no empty halves ----------
+   The room beside a short column is filled with what belongs there, never by stretching lines of text:
+   a phone picture lies on a ruled khata page that fills its half of the row (home page), a short list
+   sits beside its heading (home page questions), and an inner page carries a contents rail like the
+   features page. Phones and tablets keep the single column they had. */
+
+/* a phone beside words, lying on a ruled page with the red margin, like the contents page */
+.stage { position: relative; display: grid; place-items: center; padding: clamp(30px, 3.2vw, 46px) 20px clamp(34px, 3.6vw, 52px);
+  background-color: var(--page); border: 1px solid var(--rule); border-radius: var(--r-xl); box-shadow: var(--shadow-1); overflow: hidden;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 39px, var(--ledger-line) 39px 40px); background-position: 0 18px; }
+.stage::before, .stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--margin-red); opacity: .5; }
+.stage::before { left: clamp(28px, 3.4vw, 52px); }
+.stage::after { left: calc(clamp(28px, 3.4vw, 52px) + 5px); }
+.split .stage .phone { position: relative; z-index: 1; width: min(300px, 70vw); }
+
+/* a short list beside its heading */
+.qa { max-width: 820px; }
+.qa .more { margin-top: 20px; }
+
+/* the contents rail beside an inner page's text (the .book grid of the features page) */
+.book.sec { padding-block: clamp(56px, 8vw, 104px); }
+.book-text { min-width: 0; }
+
+@media (min-width: 1001px) {
+  .qa { max-width: var(--wrap); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(40px, 5vw, 88px); align-items: start; }
+  .qa > .sec-h { grid-column: 1; grid-row: 1; margin-bottom: 0; }
+  .qa > .faq { grid-column: 2; grid-row: 1 / span 2; }
+  .qa > .more { grid-column: 1; grid-row: 2; margin-top: 24px; }
+}
+/* below 1001 the rail is hidden: the text keeps the reading width it had */
+@media (max-width: 1000px) {
+  .book-text { width: 100%; max-width: 764px; margin-inline: auto; }
+}
+@media (max-width: 880px) {
+  .stage { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .stage::before, .stage::after { display: none; }
+  .split .stage .phone { width: min(270px, 70vw); }
+}
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1000px) {

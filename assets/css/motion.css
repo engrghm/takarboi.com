@@ -28,7 +28,7 @@
 .coin .coin-face { transform-origin: 50% 50%; }
 .coin .coin-book { transform-origin: 50% 100%; }
 .toc-list .dots, .kicker::before { transform-origin: 0 50%; }
-.toc-page::before, .toc-page::after { transform-origin: 50% 0; }
+.toc-page::before, .toc-page::after, .stage::before, .stage::after { transform-origin: 50% 0; }
 .site-h { view-transition-name: masthead; }
 /* a page the browser loaded early in the background (speculation rules) holds still until it is shown:
    the <head> script sets "wait" and takes it away then, so the opening is seen from its start */
@@ -95,6 +95,10 @@
 /* --rd: a short wait motion.js gives each block, so blocks arriving together come one after another */
 .motion .seen { animation: rise .8s var(--ease-out) var(--rd, 0ms) backwards; }
 .motion .split > .phone.seen { animation-name: rise-tilt; }
+/* a phone on its ruled page (site.css .stage): the page fades in, its red margin is ruled, then the phone rises */
+.motion .split > .stage.seen { animation-name: fade; }
+.motion .stage.seen::before, .motion .stage.seen::after { animation: rule-down 1.1s var(--ease-out) calc(var(--rd, 0ms) + .1s) backwards; }
+.motion .stage.seen .phone { animation: rise-tilt .8s var(--ease-out) calc(var(--rd, 0ms) + .12s) backwards; }
 .motion .seen .kicker::before { animation: dash .6s var(--ease-out) calc(var(--rd, 0ms) + .15s) backwards; }
 
 /* the contents page: the red margin is ruled, then the chapters are written in, each with its dotted line */

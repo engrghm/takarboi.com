@@ -68,16 +68,34 @@ const big = (px) => `${BIG} min(${+(px / 19.2).toFixed(2)}vw, ${+(px / 10.8).toF
 const SIZES = {
   front: `${big(272)}, (max-width: 413px) calc(70vw - 18px), 272px`,                         // home page, the phone in front
   back: `${big(232)}, 232px`,                                                                // the phone behind it (hidden on phones)
-  split: `${big(252)}, (max-width: 385px) calc(70vw - 18px), 252px`,                         // a phone beside text
-  step: `${big(305)}, (max-width: 880px) calc(96vw - 70px), min(305px, 33vw - 70px)`,        // the three steps
+  split: `${big(282)}, (max-width: 385px) calc(70vw - 18px), (max-width: 880px) 252px, 282px`,   // a phone beside text (on its ruled page from 881)
+  step: `${big(389)}, (max-width: 880px) calc(96vw - 70px), (min-width: 1581px) min(389px, 23.61vw - 64px), min(305px, 33vw - 70px)`,   // the three steps
   ch: `${big(218)}, (max-width: 880px) 248px, 218px`,                                        // features page, beside each chapter
-  desk: `${big(500)}, (max-width: 880px) calc(100vw - 49px), min(500px, 44vw)`,              // download page, the computer picture
+  desk: `${big(616)}, (max-width: 880px) calc(100vw - 49px), (min-width: 1581px) min(616px, 35.42vw - 64px), min(500px, 44vw)`,   // download page, the computer picture
 };
 function pictures(html, where) {
   return html.replace(/<img src="assets\/img\/shots\/([a-z-]+)\.webp"([^>]*)>/g, (m, name, rest) => {
     const fit = rest.match(/ data-fit="(\w+)"/);
     if (!fit || !SIZES[fit[1]]) throw new Error(`${where}: picture ${name} needs data-fit="${Object.keys(SIZES).join("|")}"`);
     return `<img src="assets/img/shots/${name}.webp" srcset="${srcset(name)}" sizes="${SIZES[fit[1]]}"${rest.replace(fit[0], "")}>`;
+  });
+}
+
+// ---------- contents rail ----------
+// [[rail:title]] in a page becomes a contents rail like the features page's (site.css .rail, marked while reading by
+// motion.js), listing every place in the page that has an id and a heading: the items of a numbered list,
+// <li id="x"><div><h2>…</h2> (the guide's steps, numbered like the steps), and <h2 id="x">…</h2> (not numbered).
+// Its places are short, so the rail marks the one that has reached the top fifth of the screen (data-line, motion.js).
+const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+function rails(html, where) {
+  return html.replace(/\[\[rail:([^\]]+)\]\]/g, (m, title) => {
+    let n = 0;
+    const items = [...html.matchAll(/<li id="([^"]+)"><div>\s*<h2>([\s\S]*?)<\/h2>|<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((x) => {
+      const text = (x[2] || x[4]).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      return `      <li><a href="#${x[1] || x[3]}">${x[1] ? `<span>${bnNum(++n)}</span>` : ""}${text}</a></li>`;
+    });
+    if (!items.length) throw new Error(`${where}: [[rail]] found no place to list`);
+    return `<nav class="rail" data-line=".2" aria-label="${esc(title)}">\n    <h2>${title}</h2>\n    <ol>\n${items.join("\n")}\n    </ol>\n  </nav>`;
   });
 }
 
@@ -133,7 +151,7 @@ ${extraHead}</head>
     </details>
   </div>
 </header>
-${pictures(fill(body).replace(/\[\[icon:([a-z-]+)\]\]/g, (m, n) => icon(n)), slug)}
+${pictures(rails(fill(body), slug).replace(/\[\[icon:([a-z-]+)\]\]/g, (m, n) => icon(n)), slug)}
 <footer class="site-f">
   <div class="wrap">
     <div class="f-grid">

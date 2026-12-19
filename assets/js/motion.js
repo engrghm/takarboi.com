@@ -9,12 +9,16 @@
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
   if (!("IntersectionObserver" in window)) return;
 
-  // features page: mark the chapter being read in the contents rail (with or without motion)
+  // pages with a contents rail (features, guide): mark the part being read in the rail (with or without motion)
   var rail = document.querySelector(".rail");
   if (rail) {
-    var links = {}, current = null;
-    each(rail.querySelectorAll('a[href^="#"]'), function (a) { links[a.hash.slice(1)] = a; });
-    var chapters = Array.prototype.filter.call(document.querySelectorAll(".book section[id]"), function (s) { return links[s.id]; });
+    var links = {}, current = null, chapters = [];
+    // the places the rail points to, in the rail's order (which is the page's order): chapters, steps, …
+    each(rail.querySelectorAll('a[href^="#"]'), function (a) {
+      var id = a.getAttribute("href").slice(1), place = document.getElementById(id);
+      links[id] = a;
+      if (place) chapters.push(place);
+    });
     var mark = function (id) {
       var a = id ? links[id] : null;
       if (a === current) return;
@@ -31,11 +35,23 @@
     // the chapter being read is the last one whose top has passed a line a third of the way down the
     // screen; above the first chapter nothing is marked. Worked out at most once a frame while scrolling,
     // and not at all while the rail is hidden (narrow screens).
+    // a line picked in the rail is marked at once and stays marked while the page glides to it (short steps
+    // would otherwise hand the mark to the next one on the way)
+    var hold = 0;
+    rail.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null, id = a && a.getAttribute("href").slice(1);
+      if (!id || !links[id]) return;
+      mark(id);
+      hold = Date.now() + 1600;
+    });
+    window.addEventListener("scrollend", function () { hold = 0; });
     var waiting = false;
     var update = function () {
       waiting = false;
-      if (!rail.offsetWidth) return;
-      var line = window.innerHeight * 0.35, id = null;
+      if (!rail.offsetWidth || Date.now() < hold) return;
+      // the part being read is the last one whose top has passed this line (a share of the screen height; pages
+      // with short parts set a higher line on the rail)
+      var line = window.innerHeight * (parseFloat(rail.getAttribute("data-line")) || 0.35), id = null;
       each(chapters, function (s) { if (s.getBoundingClientRect().top <= line) id = s.id; });
       mark(id);
     };
